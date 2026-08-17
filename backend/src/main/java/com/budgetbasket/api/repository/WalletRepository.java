@@ -1,0 +1,1 @@
+package com.budgetbasket.api.repository; import java.util.Optional; import org.springframework.data.mongodb.repository.MongoRepository; import com.budgetbasket.api.model.Wallet; public interface WalletRepository extends MongoRepository<Wallet,String>{Optional<Wallet> findByUserId(String userId);}

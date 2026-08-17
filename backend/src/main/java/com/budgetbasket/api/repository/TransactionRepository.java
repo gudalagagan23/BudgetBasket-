@@ -1,0 +1,1 @@
+package com.budgetbasket.api.repository; import java.util.List; import org.springframework.data.mongodb.repository.MongoRepository; import com.budgetbasket.api.model.WalletTransaction; public interface TransactionRepository extends MongoRepository<WalletTransaction,String>{List<WalletTransaction> findByUserIdOrderByCreatedAtDesc(String userId);}

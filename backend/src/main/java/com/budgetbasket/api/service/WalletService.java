@@ -3,6 +3,7 @@ package com.budgetbasket.api.service;
 import java.math.BigDecimal;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.budgetbasket.api.model.*;
 import com.budgetbasket.api.repository.*;
@@ -17,21 +18,24 @@ public class WalletService {
     private final Map<String, Product> memProducts = new ConcurrentHashMap<>();
     private final List<WalletTransaction> memTransactions = Collections.synchronizedList(new ArrayList<>());
 
-    public WalletService(WalletRepository w, ProductRepository p, TransactionRepository t) {
+    public WalletService(@Autowired(required = false) WalletRepository w,
+                         @Autowired(required = false) ProductRepository p,
+                         @Autowired(required = false) TransactionRepository t) {
         this.wallets = w;
         this.products = p;
         this.transactions = t;
     }
 
     public Wallet wallet(String userId) {
-        try {
-            return wallets.findByUserId(userId).orElseGet(() -> {
-                Wallet newW = new Wallet(userId);
-                try { return wallets.save(newW); } catch (Exception e) { return saveMemWallet(newW); }
-            });
-        } catch (Exception e) {
-            return memWallets.computeIfAbsent(userId, Wallet::new);
+        if (wallets != null) {
+            try {
+                return wallets.findByUserId(userId).orElseGet(() -> {
+                    Wallet newW = new Wallet(userId);
+                    try { return wallets.save(newW); } catch (Exception e) { return saveMemWallet(newW); }
+                });
+            } catch (Exception ignored) {}
         }
+        return memWallets.computeIfAbsent(userId, Wallet::new);
     }
 
     public Wallet topUp(String userId, BigDecimal amount) {
@@ -39,13 +43,14 @@ public class WalletService {
         w.credit(amount);
         WalletTransaction tx = new WalletTransaction(userId, "TOP_UP", amount, "Wallet Top-up", "TopUp");
 
-        try {
-            transactions.save(tx);
-            return wallets.save(w);
-        } catch (Exception e) {
-            memTransactions.add(0, tx);
-            return saveMemWallet(w);
+        if (wallets != null && transactions != null) {
+            try {
+                transactions.save(tx);
+                return wallets.save(w);
+            } catch (Exception ignored) {}
         }
+        memTransactions.add(0, tx);
+        return saveMemWallet(w);
     }
 
     public Wallet purchase(String userId, String productId, int quantity) {
@@ -57,22 +62,26 @@ public class WalletService {
 
         WalletTransaction tx = new WalletTransaction(userId, "PURCHASE", total, p.getName(), p.getCategory());
 
-        try {
-            products.save(p);
-            transactions.save(tx);
-            return wallets.save(w);
-        } catch (Exception e) {
-            memProducts.put(p.getId(), p);
-            memTransactions.add(0, tx);
-            return saveMemWallet(w);
+        if (products != null && transactions != null && wallets != null) {
+            try {
+                products.save(p);
+                transactions.save(tx);
+                return wallets.save(w);
+            } catch (Exception ignored) {}
         }
+
+        memProducts.put(p.getId(), p);
+        memTransactions.add(0, tx);
+        return saveMemWallet(w);
     }
 
     public List<WalletTransaction> history(String userId) {
-        try {
-            List<WalletTransaction> list = transactions.findByUserIdOrderByCreatedAtDesc(userId);
-            if (list != null && !list.isEmpty()) return list;
-        } catch (Exception ignored) {}
+        if (transactions != null) {
+            try {
+                List<WalletTransaction> list = transactions.findByUserIdOrderByCreatedAtDesc(userId);
+                if (list != null && !list.isEmpty()) return list;
+            } catch (Exception ignored) {}
+        }
 
         return memTransactions.stream()
                 .filter(x -> userId.equals(x.getUserId()))
@@ -80,10 +89,12 @@ public class WalletService {
     }
 
     private Product getProduct(String id) {
-        try {
-            Optional<Product> p = products.findById(id);
-            if (p.isPresent()) return p.get();
-        } catch (Exception ignored) {}
+        if (products != null) {
+            try {
+                Optional<Product> p = products.findById(id);
+                if (p.isPresent()) return p.get();
+            } catch (Exception ignored) {}
+        }
 
         Product mem = memProducts.get(id);
         if (mem != null) return mem;

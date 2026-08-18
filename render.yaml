@@ -1,0 +1,39 @@
+services:
+  # Java Spring Boot API Service
+  - type: web
+    name: budgetbasket-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    region: oregon
+    plan: free
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+
+  # Python AI Spending Insights Service
+  - type: web
+    name: budgetbasket-insights
+    runtime: docker
+    dockerfilePath: ./insights-service/Dockerfile
+    dockerContext: ./insights-service
+    region: oregon
+    plan: free
+
+  # React Frontend Static Web App
+  - type: static
+    name: budgetbasket-web
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./frontend/dist
+    rootDir: frontend
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: budgetbasket-api
+          property: host
+      - key: VITE_INSIGHTS_URL
+        fromService:
+          type: web
+          name: budgetbasket-insights
+          property: host

@@ -5,15 +5,21 @@ BudgetBasket is a full-stack smart retail wallet application. Users can manage d
 
 ---
 
-## 🌐 Live Deployment Links
+## 🌐 Live Render Deployment Setup
 
-Access the deployed services directly on Render:
+This repository includes a root `render.yaml` Blueprint file to automatically build and host all 3 services on Render.
 
-| Service Component | Environment | Direct Link |
-| :--- | :--- | :--- |
-| 💻 **React Frontend Web App** | Static Site | [https://budgetbasket-web.onrender.com](https://budgetbasket-web.onrender.com) |
-| ☕ **Java Spring Boot API** | Web Service (Docker) | [https://budgetbasket-api.onrender.com](https://budgetbasket-api.onrender.com) |
-| 🐍 **Python AI Insights Service** | Web Service (Docker) | [https://budgetbasket-insights.onrender.com](https://budgetbasket-insights.onrender.com) |
+### Live Render Services:
+- 💻 **React Frontend Web App**: `https://budgetbasket-web.onrender.com`
+- ☕ **Java Spring Boot API**: `https://budgetbasket-api.onrender.com`
+- 🐍 **Python AI Insights Service**: `https://budgetbasket-insights.onrender.com`
+
+> [!NOTE]
+> **Important for Render Web Services**:
+> 1. Render assigns a unique URL to your Web Service upon initial deployment (e.g., `https://budgetbasket-api-xyz.onrender.com`).
+> 2. Ensure `MONGODB_URI` environment variable is set in your Render Dashboard under `budgetbasket-api` -> **Environment**.
+> 3. Spring Boot and Flask microservices dynamically bind to Render's assigned `$PORT` environment variable (`server.port=${PORT:8080}`).
+> 4. In the React frontend, click the **⚙️ Endpoints** button on the top right to pair your live Render backend & insights URLs.
 
 ---
 
